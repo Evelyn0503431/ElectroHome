@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElectroHome - Sucursales</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">ElectroHome</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="quienes-somos.html">Quiénes Somos</a></li>
+          <li class="nav-item"><a class="nav-link" href="productos.html">Productos</a></li>
+          <li class="nav-item"><a class="nav-link active" href="sucursales.html">Sucursales</a></li>
+          <li class="nav-item"><a class="nav-link" href="acceder.html">Acceder</a></li>
+          <li class="nav-item"><a class="nav-link" href="carrito.html">Carrito</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero-section" style="background-image: linear-gradient(rgba(0,64,128,0.7), rgba(0,64,128,0.7)), url('img/sucursales.jpg');">
+    <div class="container text-center">
+      <h1 class="display-4 fw-bold mb-4">Nuestras Sucursales</h1>
+      <p class="lead mb-4">Encuentra una tienda ElectroHome cerca de ti</p>
+    </div>
+  </section>
+
+  <!-- Sucursales -->
+  <div class="container my-5">
+    <div class="row g-4">
+      <!-- Sucursal 1 -->
+      <div class="col-md-4">
+        <div class="card h-100">
+          <img src="img/sucursal-cdmx.jpg" class="card-img-top" alt="Sucursal CDMX">
+          <div class="card-body">
+            <h5 class="card-title">Sucursal CDMX</h5>
+            <p class="card-text">Av. Insurgentes Sur 1234, Col. Del Valle, Ciudad de México.</p>
+            <p><i class="fas fa-phone me-2"></i>(55) 1111-2222</p>
+          </div>
+        </div>
+      </div>
+      <!-- Sucursal 2 -->
+      <div class="col-md-4">
+        <div class="card h-100">
+          <img src="img/sucursal-guadalajara.jpg" class="card-img-top" alt="Sucursal Guadalajara">
+          <div class="card-body">
+            <h5 class="card-title">Sucursal Guadalajara</h5>
+            <p class="card-text">Av. Juárez 567, Col. Centro, Guadalajara, Jalisco.</p>
+            <p><i class="fas fa-phone me-2"></i>(33) 3333-4444</p>
+          </div>
+        </div>
+      </div>
+      <!-- Sucursal 3 -->
+      <div class="col-md-4">
+        <div class="card h-100">
+          <img src="img/sucursal-monterrey.jpg" class="card-img-top" alt="Sucursal Monterrey">
+          <div class="card-body">
+            <h5 class="card-title">Sucursal Monterrey</h5>
+            <p class="card-text">Av. Constitución 890, Col. Centro, Monterrey, Nuevo León.</p>
+            <p><i class="fas fa-phone me-2"></i>(81) 5555-6666</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mapa -->
+    <div class="mt-5">
+      <h3 class="text-center mb-4">Ubicación en el mapa</h3>
+      <div class="ratio ratio-16x9">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d60148.65272884566!2d-99.2007592!3d19.4326296!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d1ff3b13f2c4f7%3A0x47f9db0a7c6b5ec7!2sCiudad%20de%20M%C3%A9xico!5e0!3m2!1ses!2smx!4v1700000000000" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-5 bg-dark text-white pt-4">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>ElectroHome</h5>
+          <p>Los mejores electrodomésticos para tu hogar.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Enlaces rápidos</h5>
+          <ul class="list-unstyled">
+            <li><a href="index.html" class="text-white text-decoration-none">Inicio</a></li>
+            <li><a href="quienes-somos.html" class="text-white text-decoration-none">Quiénes Somos</a></li>
+            <li><a href="productos.html" class="text-white text-decoration-none">Productos</a></li>
+            <li><a href="sucursales.html" class="text-white text-decoration-none">Sucursales</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Contacto</h5>
+          <p><i class="fas fa-phone me-2"></i>(555) 123-4567</p>
+          <p><i class="fas fa-envelope me-2"></i>info@electrohome.com</p>
+        </div>
+      </div>
+      <hr>
+      <p class="text-center">&copy; 2023 ElectroHome. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

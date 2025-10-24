@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectroHome - Tienda de Electrodomésticos</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-blue: #0066cc;
+            --dark-blue: #004080;
+            --orange: #ff6600;
+            --light-bg: #f5f5f5;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 80px;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 64, 128, 0.7), rgba(0, 64, 128, 0.7)), url('electromestico.jpg');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 50px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--dark-blue);
+            border-color: var(--dark-blue);
+        }
+        
+        .btn-orange {
+            background-color: var(--orange);
+            border-color: var(--orange);
+            color: white;
+        }
+        
+        .btn-orange:hover {
+            background-color: #e65c00;
+            border-color: #e65c00;
+            color: white;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .social-icon:hover {
+            background-color: var(--orange);
+        }
+        
+        .welcome-section {
+            padding: 60px 0;
+            text-align: center;
+        }
+        
+        .welcome-section h2 {
+            color: var(--dark-blue);
+            margin-bottom: 20px;
+        }
+        
+        .welcome-section p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            color: #555;
+        }
+        
+        .page-section {
+            display: none;
+            padding: 20px 0 50px;
+        }
+        
+        .active-section {
+            display: block;
+        }
+        
+        .product-card {
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-price {
+            color: var(--orange);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .about-content {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .branch-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .login-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .cart-item {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .map-container {
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-map {
+            height: 400px;
+            width: 100%;
+            border-radius: 8px;
+        }
+        
+        .branch-info-window {
+            padding: 10px;
+        }
+        
+        .branch-info-window h5 {
+            color: var(--dark-blue);
+            margin-bottom: 5px;
+        }
+        
+        /* Estilos para los mapas de Leaflet */
+        .leaflet-container {
+            border-radius: 10px;
+            height: 100%;
+            width: 100%;
+        }
+        
+        .modal .leaflet-container {
+            border-radius: 8px;
+        }
+        
+        .custom-marker {
+            background-color: var(--primary-blue);
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .custom-marker i {
+            color: white;
+            font-size: 14px;
+        }
+        
+        /* Estilos para la sección de video */
+        .video-section {
+            padding: 60px 0;
+            background-color: white;
+        }
+        
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* Relación de aspecto 16:9 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .video-content {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" data-section="inicio">ElectroHome</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="inicio"><i class="fas fa-home me-1"></i> Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="quienes-somos"><i class="fas fa-users me-1"></i> Quiénes Somos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="productos"><i class="fas fa-tv me-1"></i> Productos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="sucursales"><i class="fas fa-store me-1"></i> Sucursales</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="acceder"><i class="fas fa-user me-1"></i> Acceder</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="carrito"><i class="fas fa-shopping-cart me-1"></i> Carrito</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- INICIO -->
+    <section id="inicio" class="page-section active-section">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container text-center">
+                <h1 class="display-4 fw-bold mb-4">Los mejores electrodomésticos para tu hogar</h1>
+                <p class="lead mb-4">Descubre nuestra amplia gama de productos para hacer tu hogar más cómodo y eficiente</p>
+            </div>
+        </section>
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div class="container">
+                <h2>Bienvenido a ElectroHome</h2>
+                <p>En ElectroHome nos dedicamos a ofrecerte los mejores electrodomésticos para todos los rincones de tu hogar. Contamos con una amplia variedad de productos de las mejores marcas y precios competitivos.</p>
+                <p>Navega por nuestro sitio para descubrir cómo podemos ayudarte a hacer tu hogar más cómodo, eficiente y moderno.</p>
+            </div>
+        </section>
+    </section>
+
+    <!-- QUIÉNES SOMOS -->
+    <section id="quienes-somos" class="page-section">
+        <div class="container">
+            <div class="hero-section">
+                <div class="container text-center">
+                    <h1 class="display-4 fw-bold mb-4">Conoce más sobre ElectroHome</h1>
+                    <p class="lead mb-4">Descubre nuestra historia, valores y el equipo que hace posible tu experiencia de compra</p>
+                </div>
+            </div>
+
+            <div class="about-content mt-5">
+                <h2 class="text-center mb-4">Nuestra Historia</h2>
+                <p class="lead">ElectroHome nació en 1998 con la visión de revolucionar la venta de electrodomésticos, ofreciendo productos de calidad con un servicio excepcional.</p>
+                <p>Fundada en la Ciudad de México, comenzamos como una pequeña tienda familiar especializada en reparación y venta de electrodomésticos. Nuestra pasión por la tecnología y el servicio al cliente nos ha llevado a expandirnos a nivel nacional.</p>
+                <p>Hoy contamos con 15 sucursales en 8 estados de la república, y seguimos creciendo gracias a la confianza de nuestros clientes.</p>
+                
+                <div class="row mt-5">
+                    <div class="col-md-6">
+                        <h3><i class="fas fa-bullseye me-2"></i>Nuestra Misión</h3>
+                        <p>Proporcionar a las familias mexicanas electrodomésticos de la más alta calidad que hagan sus vidas más fáciles, cómodas y agradables, ofreciendo siempre precios justos y un servicio postventa excepcional.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h3><i class="fas fa-eye me-2"></i>Nuestra Visión</h3>
+                        <p>Ser reconocidos como la cadena de tiendas de electrodomésticos más confiable y preferida por las familias mexicanas, destacando por nuestra innovación, variedad de productos y atención personalizada.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Video -->
+            <section class="video-section mt-5">
+                <div class="container">
+                    <div class="video-content">
+                        <h2>Conoce nuestra tienda</h2>
+                        <p class="lead">Te invitamos a realizar un recorrido virtual por nuestras instalaciones y descubrir por qué somos la mejor opción para equipar tu hogar.</p>
+                    </div>
+                    
+                    <div class="row justify-content-center">
+                        <div class="col-lg-10">
+                            <div class="video-container">
+                                <!-- Video de muestra (puedes reemplazar con tu propio video) -->
+                                <iframe src="Durabilidad en los electrodomésticos Miele.mp4" title="Tour por ElectroHome" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-4 text-center">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-store fa-2x"></i>
+                                    </div>
+                                    <h5>Amplias instalaciones</h5>
+                                    <p>Contamos con más de 1000m² de exhibición</p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-users fa-2x"></i>
+                                    </div>
+                                    <h5>Personal capacitado</h5>
+                                    <p>Nuestros asesores te ayudarán a encontrar lo mejor</p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-shield-alt fa-2x"></i>
+                                    </div>
+                                    <h5>Garantía extendida</h5>
+                                    <p>Todos nuestros productos incluyen garantía</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <!-- PRODUCTOS -->
+    <section id="productos" class="page-section">
+        <div class="container">
+            <div class="hero-section">
+                <div class="container text-center">
+                    <h1 class="display-4 fw-bold mb-4">Nuestros Productos</h1>
+                    <p class="lead mb-4">Descubre nuestra amplia gama de electrodomésticos para todas las necesidades de tu hogar</p>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <div class="product-card">
+                        <img src="refrigerador.jpg" class="card-img-top" alt="Refrigerador Samsung">
+                        <div class="card-body">
+                            <h5 class="card-title">Refrigerador Samsung 27 pies</h5>
+                            <p class="card-text">Tecnología Twin Cooling Plus, dispensador de agua interno.</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">$12,499</span>
+                                <button class="btn btn-primary">Agregar al carrito</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="product-card">
+                        <img src="lavadora.jpg" class="card-img-top" alt="Lavadora LG">
+                        <div class="card-body">
+                            <h5 class="card-title">Lavadora LG TurboWash 20 kg</h5>
+                            <p class="card-text">Motor Inverter Direct Drive, 14 programas de lavado.</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">$9,999</span>
+                                <button class="btn btn-primary">Agregar al carrito</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="product-card">
+                        <img src="smart tv.jpg" class="card-img-top" alt="Smart TV Sony">
+                        <div class="card-body">
+                            <h5 class="card-title">Smart TV Sony Bravia 55" 4K</h5>
+                            <p class="card-text">Pantalla 4K HDR, Procesador X1 Ultimate, Android TV.</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">$18,799</span>
+                                <button class="btn btn-primary">Agregar al carrito</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUCURSALES -->
+    <section id="sucursales" class="page-section">
+        <div class="container">
+            <div class="hero-section">
+                <div class="container text-center">
+                    <h1 class="display-4 fw-bold mb-4">Nuestras Sucursales</h1>
+                    <p class="lead mb-4">Visita cualquiera de nuestras tiendas físicas para recibir atención personalizada</p>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <div class="branch-card">
+                        <div class="card-body">
+                            <h3>ElectroHome Centro</h3>
+                            <p><i class="fas fa-map-marker-alt"></i> Av. Juárez 256, Col. Centro, CDMX</p>
+                            <p><i class="fas fa-phone"></i> (55) 1234-5678</p>
+                            <p><i class="fas fa-clock"></i> Lunes a Sábado: 9:00 am - 8:00 pm</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#mapModal" data-branch="centro">Ver en mapa</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="branch-card">
+                        <div class="card-body">
+                            <h3>ElectroHome Santa Fe</h3>
+                            <p><i class="fas fa-map-marker-alt"></i> Plaza Santa Fe, Local 45, CDMX</p>
+                            <p><i class="fas fa-phone"></i> (55) 2345-6789</p>
+                            <p><i class="fas fa-clock"></i> Lunes a Sábado: 10:00 am - 9:00 pm</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#mapModal" data-branch="santa-fe">Ver en mapa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mapa principal -->
+            <div class="map-container mt-5">
+                <div id="mainMap"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACCEDER -->
+    <section id="acceder" class="page-section">
+        <div class="container">
+            <div class="hero-section">
+                <div class="container text-center">
+                    <h1 class="display-4 fw-bold mb-4">Iniciar Sesión</h1>
+                    <p class="lead mb-4">Accede a tu cuenta para ver tus pedidos y favoritos</p>
+                </div>
+            </div>
+
+            <div class="login-container mt-5">
+                <form>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Correo Electrónico</label>
+                        <input type="email" class="form-control" id="email" placeholder="tu@email.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" placeholder="Ingresa tu contraseña" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember">
+                        <label class="form-check-label" for="remember">Recordarme</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+                    <div class="text-center mt-3">
+                        <a href="#">¿Olvidaste tu contraseña?</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CARRITO -->
+    <section id="carrito" class="page-section">
+        <div class="container">
+            <div class="hero-section">
+                <div class="container text-center">
+                    <h1 class="display-4 fw-bold mb-4">Tu Carrito de Compras</h1>
+                    <p class="lead mb-4">Revisa y gestiona los productos en tu carrito</p>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-8">
+                    <div class="cart-item">
+                        <div class="d-flex justify-content-between">
+                            <h4>Refrigerador Samsung 27 pies</h4>
+                            <span class="product-price">$12,499</span>
+                        </div>
+                        <p>Cantidad: 1</p>
+                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    </div>
+                    <div class="cart-item">
+                        <div class="d-flex justify-content-between">
+                            <h4>Lavadora LG TurboWash 20 kg</h4>
+                            <span class="product-price">$9,999</span>
+                        </div>
+                        <p>Cantidad: 1</p>
+                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Resumen de compra</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Subtotal:</span>
+                                <span>$22,498</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Envío:</span>
+                                <span>$499</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <strong>Total:</strong>
+                                <strong>$22,997</strong>
+                            </div>
+                            <button class="btn btn-primary w-100">Proceder al pago</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>ElectroHome</h5>
+                    <p>Los mejores electrodomésticos para tu hogar.</p>
+                    <div class="mt-3">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Enlaces rápidos</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" data-section="inicio" class="text-black text-decoration-none">Inicio</a></li>
+                        <li><a href="#" data-section="quienes-somos" class="text-black text-decoration-none">Quiénes Somos</a></li>
+                        <li><a href="#" data-section="productos" class="text-black text-decoration-none">Productos</a></li>
+                        <li><a href="#" data-section="sucursales" class="text-black text-decoration-none">Sucursales</a></li>
+                        <li><a href="#" data-section="acceder" class="text-black text-decoration-none">Iniciar Sesión</a></li>
+                        <li><a href="#" data-section="carrito" class="text-black text-decoration-none">Carrito de Compras</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Ofertas Especiales</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Novedades</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Servicio al cliente</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" data-section="sucursales" class="text-black text-decoration-none">Sucursales</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Preguntas Frecuentes</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Términos y Condiciones</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Garantías</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Política de Privacidad</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Política de Devoluciones</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Soporte Técnico</a></li>
+                        <li><a href="#" class="text-black text-decoration-none">Estado de Pedidos</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5>Contacto</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-map-marker-alt me-2"></i> Av. Principal 123, Ciudad</li>
+                        <li><i class="fas fa-phone me-2"></i> (555) 123-4567</li>
+                        <li><i class="fas fa-envelope me-2"></i> info@electrohome.com</li>
+                        <li><i class="fas fa-clock me-2"></i> Lun-Vie: 9am-8pm, Sáb: 9am-6pm</li>
+                        <li><i class="fas fa-headset me-2"></i> Soporte: 24/7 para emergencias</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="mt-0 mb-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2023 ElectroHome. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal para mapas -->
+    <div class="modal fade" id="mapModal" tabindex="-1" aria-labelledby="mapModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="mapModalLabel">Ubicación de Sucursal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalMap" class="modal-map"></div>
+                    <div class="mt-3 branch-details">
+                        <h5 id="branchName"></h5>
+                        <p id="branchAddress"></p>
+                        <p id="branchHours"></p>
+                        <p id="branchPhone"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="getDirections">Cómo llegar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Variables globales para los mapas
+        let mainMap, modalMap;
+        
+        // Navegación entre secciones
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ocultar todas las secciones excepto la de inicio
+            document.querySelectorAll('.page-section').forEach(section => {
+                if (section.id !== 'inicio') {
+                    section.style.display = 'none';
+                }
+            });
+            
+            // Manejar clics en enlaces de navegación
+            document.querySelectorAll('a[data-section]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Obtener la sección a mostrar
+                    const sectionId = this.getAttribute('data-section');
+                    
+                    // Ocultar todas las secciones
+                    document.querySelectorAll('.page-section').forEach(section => {
+                        section.style.display = 'none';
+                    });
+                    
+                    // Mostrar la sección seleccionada
+                    document.getElementById(sectionId).style.display = 'block';
+                    
+                    // Actualizar la navegación activa
+                    document.querySelectorAll('.nav-link').forEach(navLink => {
+                        navLink.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Scroll to top
+                    window.scrollTo(0, 0);
+                    
+                    // Si es la sección de sucursales, inicializar el mapa
+                    if (sectionId === 'sucursales') {
+                        initMainMap();
+                    }
+                });
+            });
+            
+            // Inicializar el mapa principal si estamos en la sección de sucursales
+            if (document.getElementById('sucursales').style.display === 'block') {
+                initMainMap();
+            }
+            
+            // Configurar los botones de ver en mapa
+            document.querySelectorAll('button[data-branch]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const branch = this.getAttribute('data-branch');
+                    showBranchOnMap(branch);
+                });
+            });
+            
+            // Configurar el botón de cómo llegar
+            document.getElementById('getDirections').addEventListener('click', function() {
+                const address = document.getElementById('branchAddress').textContent;
+                window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`, '_blank');
+            });
+            
+            // Inicializar el modal map cuando se abre el modal
+            document.getElementById('mapModal').addEventListener('shown.bs.modal', function() {
+                // Pequeño retraso para asegurar que el contenedor del mapa tenga dimensiones
+                setTimeout(initModalMap, 100);
+            });
+        });
+        
+        // Datos de las sucursales
+        const branches = {
+            'centro': {
+                name: 'ElectroHome Centro',
+                address: 'Av. Juárez 256, Col. Centro, CDMX',
+                phone: '(55) 1234-5678',
+                hours: 'Lunes a Sábado: 9:00 am - 8:00 pm',
+                lat: 19.4326,
+                lng: -99.1332
+            },
+            'santa-fe': {
+                name: 'ElectroHome Santa Fe',
+                address: 'Plaza Santa Fe, Local 45, CDMX',
+                phone: '(55) 2345-6789',
+                hours: 'Lunes a Sábado: 10:00 am - 9:00 pm',
+                lat: 19.3594,
+                lng: -99.2591
+            }
+        };
+        
+        // Icono personalizado para los marcadores
+        const customIcon = L.divIcon({
+            className: 'custom-marker',
+            html: '<i class="fas fa-store"></i>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+        
+        // Inicializar mapa principal
+        function initMainMap() {
+            // Destruir el mapa existente si hay uno
+            if (mainMap) {
+                mainMap.remove();
+            }
+            
+            // Crear un nuevo mapa
+            mainMap = L.map('mainMap').setView([19.4326, -99.1332], 11);
+            
+            // Añadir capa de tiles de OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(mainMap);
+            
+            // Añadir marcadores para todas las sucursales
+            for (const branchKey in branches) {
+                const branch = branches[branchKey];
+                const marker = L.marker([branch.lat, branch.lng], {icon: customIcon}).addTo(mainMap);
+                
+                // Popup con información de la sucursal
+                marker.bindPopup(`
+                    <div class="branch-info-window">
+                        <h5>${branch.name}</h5>
+                        <p>${branch.address}</p>
+                        <p>${branch.phone}</p>
+                        <p>${branch.hours}</p>
+                        <button class="btn btn-sm btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#mapModal" data-branch="${branchKey}">
+                            Ver detalles
+                        </button>
+                </div>
+                `);
+            }
+        }
+        
+        // Inicializar mapa modal
+        function initModalMap() {
+            // Destruir el mapa existente si hay uno
+            if (modalMap) {
+                modalMap.remove();
+            }
+            
+            // Crear un nuevo mapa en el modal
+            modalMap = L.map('modalMap').setView([19.4326, -99.1332], 15);
+            
+            // Añadir capa de tiles de OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(modalMap);
+        }
+        
+        // Mostrar sucursal en el mapa modal
+        function showBranchOnMap(branchKey) {
+            const branch = branches[branchKey];
+            
+            if (!branch) return;
+            
+            // Actualizar información de la sucursal en el modal
+            document.getElementById('branchName').textContent = branch.name;
+            document.getElementById('branchAddress').textContent = branch.address;
+            document.getElementById('branchHours').textContent = branch.hours;
+            document.getElementById('branchPhone').textContent = branch.phone;
+            
+            // Centrar el mapa en la sucursal seleccionada
+            if (modalMap) {
+                modalMap.setView([branch.lat, branch.lng], 16);
+                
+                // Añadir marcador
+                L.marker([branch.lat, branch.lng], {icon: customIcon}).addTo(modalMap)
+                    .bindPopup(`<b>${branch.name}</b><br>${branch.address}`)
+                    .openPopup();
+            }
+        }
+    </script>
+</body>
+</html>
